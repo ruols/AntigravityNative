@@ -100,12 +100,10 @@ final class RemoteBridgeStore: NSObject, ObservableObject {
     }
 
     private func evalInAppFrame(_ js: String) {
-        // Evaluate across frames: WKWebView's callAsyncJavaScript / evaluateJavaScript targets main frame,
-        // so we dispatch to contentWindow or let the iframe script handle it via WKContentWorld on iOS 17+.
-        webView.evaluateJavaScript(js, in: nil, in: .page) { _, _ in }
-        // Also forward via postMessage-safe lookup if needed, or find all frames via WKFrameInfo when received
         if let appFrame = lastAppFrameInfo {
-            webView.evaluateJavaScript(js, in: appFrame, in: .page) { _, _ in }
+            webView.evaluateJavaScript(js, in: appFrame, in: .page) { _ in }
+        } else {
+            webView.evaluateJavaScript(js, in: nil, in: .page) { _ in }
         }
     }
 
